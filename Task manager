@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager App</title>
+    <style>
+        body { font-family: Poppins; background:#f3f3f3; padding:40px; }
+        .container { width:400px; margin:auto; background:white; padding:20px; border-radius:10px; }
+        .task { display:flex; justify-content:space-between; padding:8px; margin-top:10px; background:#eee; border-radius:6px; }
+        button { cursor:pointer; }
+        .completed { text-decoration:line-through; color:gray; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Task Manager</h2>
+    <input id="taskInput" placeholder="Enter your task" />
+    <button onclick="addTask()">Add</button>
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function addTask() {
+        const value = document.getElementById("taskInput").value;
+        if(value==="") return;
+        tasks.push({text:value, completed:false});
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        showTasks();
+        document.getElementById("taskInput").value="";
+    }
+
+    function toggleTask(index){
+        tasks[index].completed = !tasks[index].completed;
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        showTasks();
+    }
+
+    function deleteTask(i){
+        tasks.splice(i,1);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        showTasks();
+    }
+
+    function showTasks(){
+        document.getElementById("taskList").innerHTML = "";
+        tasks.forEach((task,i)=>{
+            document.getElementById("taskList").innerHTML += `
+                <div class="task">
+                    <span class="${task.completed?'completed':''}" onclick="toggleTask(${i})">${task.text}</span>
+                    <button onclick="deleteTask(${i})">❌</button>
+                </div>
+            `;
+        });
+    }
+    showTasks();
+</script>
+
+</body>
+</html>
